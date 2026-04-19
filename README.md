@@ -284,4 +284,4 @@ For issues or questions, please refer to the code comments or documentation.
 
 ---
 
-**Built with ❤️ for Indian Healthcare System**
+**Built with ❤️ by Swayam Barik, Suditi Jena, Supriya Priyadarsani Pradhan & Sriya Priyadarshani for Indian Healthcare System**
