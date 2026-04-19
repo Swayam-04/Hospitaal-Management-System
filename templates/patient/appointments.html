@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}My Appointments - Patient{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-calendar-check"></i> My Appointments</h2>
+    <a href="{{ url_for('patient.book_appointment') }}" class="btn btn-primary">
+        <i class="bi bi-calendar-plus"></i> Book New Appointment
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Doctor</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Reason</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in appointments %}
+                    <tr>
+                        <td>{{ appointment.appointment_date.strftime('%Y-%m-%d') if appointment.appointment_date else 'N/A' }}</td>
+                        <td>{{ appointment.appointment_time.strftime('%H:%M') if appointment.appointment_time else 'N/A' }}</td>
+                        <td>{{ appointment.doctor.user.name if appointment.doctor and appointment.doctor.user else 'N/A' }}</td>
+                        <td>{{ appointment.doctor.department if appointment.doctor else 'N/A' }}</td>
+                        <td>
+                            <span class="badge bg-{% if appointment.status == 'completed' %}success{% elif appointment.status == 'pending' %}warning{% else %}danger{% endif %}">
+                                {{ appointment.status|title }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if appointment.payment_status == 'Paid' %}
+                                <span class="badge bg-success" style="font-size:0.75rem;"><i class="bi bi-check-circle-fill"></i> Paid</span>
+                            {% elif appointment.payment_status == 'Failed' %}
+                                <span class="badge bg-danger" style="font-size:0.75rem;"><i class="bi bi-x-circle-fill"></i> Failed</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark" style="font-size:0.75rem;"><i class="bi bi-hourglass-split"></i> Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ appointment.reason or 'N/A' }}</td>
+                        <td>
+                            {% if appointment.payment_status != 'Paid' %}
+                            <a href="{{ url_for('payment.checkout', appointment_id=appointment.id) }}" class="btn btn-sm btn-primary"><i class="bi bi-credit-card me-1"></i>Pay Now</a>
+                            {% else %}
+                            <a href="{{ url_for('payment.receipt', appointment_id=appointment.id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-text me-1"></i>Receipt</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center">No appointments found. <a href="{{ url_for('patient.book_appointment') }}">Book your first appointment</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

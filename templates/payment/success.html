@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Payment Successful - MediCare HMS{% endblock %}
+
+{% block extra_css %}
+<style>
+@keyframes checkmark-pop {
+    0% { transform: scale(0); opacity: 0; }
+    60% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+.success-icon {
+    width: 96px; height: 96px;
+    background: linear-gradient(135deg, #00897b, #4db6ac);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.8rem; color: white;
+    margin: 0 auto 1.5rem;
+    box-shadow: 0 8px 24px rgba(0,137,123,0.3);
+    animation: checkmark-pop 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.txn-card {
+    background: linear-gradient(135deg, var(--info-light), #e8f0fe);
+    border: 1px solid rgba(26,115,232,0.2);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+        <div class="card text-center" style="overflow:hidden;">
+            <!-- Green header -->
+            <div style="background:linear-gradient(135deg,#00897b,#00695c);padding:2.5rem 2rem 1.5rem;color:#fff;">
+                <div class="success-icon">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+                <h2 style="color:#fff;margin-bottom:0.5rem;">Payment Successful!</h2>
+                <p style="color:rgba(255,255,255,0.8);margin:0;">Your appointment has been confirmed.</p>
+            </div>
+
+            <div class="card-body p-4">
+                <!-- TXN ID -->
+                <div class="txn-card mb-4">
+                    <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.3rem;">Transaction ID</div>
+                    <div style="font-size:1.1rem;font-weight:700;color:var(--accent-primary);letter-spacing:1px;">{{ txn_id }}</div>
+                    <div style="font-size:1.4rem;font-weight:700;color:var(--success);margin-top:0.5rem;">₹{{ amount }}</div>
+                </div>
+
+                {% if appointment %}
+                <!-- Appointment Details -->
+                <div style="background:var(--bg-tertiary);border-radius:10px;padding:1rem;margin-bottom:1.5rem;text-align:left;">
+                    <div style="font-weight:600;margin-bottom:0.75rem;color:var(--text-primary);">
+                        <i class="bi bi-calendar-check me-2" style="color:var(--accent-primary);"></i>Appointment Details
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <div style="font-size:0.78rem;color:var(--text-muted);">Doctor</div>
+                            <div style="font-weight:500;font-size:0.9rem;">Dr. {{ appointment.doctor.user.name if appointment.doctor and appointment.doctor.user else 'N/A' }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div style="font-size:0.78rem;color:var(--text-muted);">Department</div>
+                            <div style="font-weight:500;font-size:0.9rem;">{{ appointment.doctor.department if appointment.doctor else 'N/A' }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div style="font-size:0.78rem;color:var(--text-muted);">Date</div>
+                            <div style="font-weight:500;font-size:0.9rem;">{{ appointment.appointment_date }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div style="font-size:0.78rem;color:var(--text-muted);">Time</div>
+                            <div style="font-weight:500;font-size:0.9rem;">{{ appointment.appointment_time }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- SMS note -->
+                <div class="sms-ribbon mb-4">
+                    <i class="bi bi-phone-vibrate"></i>
+                    A confirmation SMS has been sent to your registered mobile number.
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-3 justify-content-center flex-wrap">
+                    <a href="{{ url_for('patient.appointments') }}" class="btn btn-primary">
+                        <i class="bi bi-calendar3 me-2"></i>My Appointments
+                    </a>
+                    <a href="{{ url_for('patient.dashboard') }}" class="btn btn-secondary">
+                        <i class="bi bi-house me-2"></i>Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

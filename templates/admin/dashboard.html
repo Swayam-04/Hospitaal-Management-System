@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Hospital Management System{% endblock %}
+
+{% block content %}
+<h2 class="mb-4" style="color: var(--text-primary);">
+    <i class="bi bi-speedometer2" style="color: var(--accent-primary);"></i> Admin Dashboard
+</h2>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h5>Total Doctors</h5>
+            <h2>{{ stats.get('total_doctors', 0) }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card success">
+            <h5>Total Patients</h5>
+            <h2>{{ stats.get('total_patients', 0) }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card warning">
+            <h5>Total Appointments</h5>
+            <h2>{{ stats.get('total_appointments', 0) }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card info">
+            <h5>Pending Appointments</h5>
+            <h2>{{ stats.get('pending_appointments', 0) }}</h2>
+        </div>
+    </div>
+</div>
+
+<!-- AI Prediction Section -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header" style="background: var(--bg-tertiary); border-bottom: 1px solid var(--border-primary);">
+                <h5 class="mb-0" style="color: var(--text-primary);">
+                    <i class="bi bi-robot" style="color: var(--accent-primary);"></i> AI Appointment Load Prediction
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="predictionForm" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="prediction_date" class="form-label">Date</label>
+                        <input type="date" class="form-control" id="prediction_date" name="date" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="prediction_department" class="form-label">Department (Optional)</label>
+                        <input type="text" class="form-control" id="prediction_department" name="department" placeholder="e.g., Cardiology">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="submit" class="btn btn-primary w-100">Get Prediction</button>
+                    </div>
+                </form>
+                <div id="predictionResult" class="mt-4" style="display: none;">
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="alert alert-info h-100">
+                                <h6>Prediction Result:</h6>
+                                <p><strong>Predicted Load:</strong> <span id="predictedLoad" class="badge bg-primary fs-6"></span></p>
+                                <p><strong>Confidence:</strong> <span id="confidence"></span></p>
+                                <p class="text-muted small mt-3"><strong>Note:</strong> This AI prediction assists in operational planning only. It does not provide medical diagnosis or treatment recommendations.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-body">
+                                    <h6 class="text-center">Load Probability Distribution</h6>
+                                    <canvas id="predictionChart" height="180"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Dashboard: Add Bonus Charts -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0 text-center"><i class="bi bi-graph-up text-primary"></i> Historical Trends (7 Days)</h6>
+            </div>
+            <div class="card-body">
+                <div style="position: relative; height: 250px; width: 100%;">
+                    <canvas id="historicalTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0 text-center"><i class="bi bi-pie-chart text-success"></i> Dept Distribution (30 Days)</h6>
+            </div>
+            <div class="card-body">
+                <div style="position: relative; height: 250px; width: 100%;">
+                    <canvas id="departmentDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0 text-center"><i class="bi bi-calendar-week text-warning"></i> Weekly Load Forecast</h6>
+            </div>
+            <div class="card-body">
+                <div style="position: relative; height: 250px; width: 100%;">
+                    <canvas id="weeklyForecastChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-primary me-2">
+                    <i class="bi bi-person-plus"></i> Add Doctor
+                </a>
+                <a href="{{ url_for('admin.list_doctors') }}" class="btn btn-secondary me-2">
+                    <i class="bi bi-people"></i> View Doctors
+                </a>
+                <a href="{{ url_for('admin.list_patients') }}" class="btn btn-success me-2">
+                    <i class="bi bi-person-check"></i> View Patients
+                </a>
+                <a href="{{ url_for('admin.list_appointments') }}" class="btn btn-info">
+                    <i class="bi bi-calendar-check"></i> View Appointments
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Set default date to today
+document.getElementById('prediction_date').valueAsDate = new Date();
+
+let predictionChartInstance = null;
+
+document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+    
+    try {
+        const response = await fetch('/ai/predict', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            document.getElementById('predictedLoad').textContent = result.prediction.predicted_load.toUpperCase();
+            document.getElementById('confidence').textContent = (result.prediction.confidence * 100).toFixed(1) + '%';
+            document.getElementById('predictionResult').style.display = 'block';
+            
+            // Render Graph Visualization
+            const ctx = document.getElementById('predictionChart').getContext('2d');
+            
+            if (predictionChartInstance) {
+                predictionChartInstance.destroy();
+            }
+            
+            const probs = result.prediction.probabilities;
+            
+            predictionChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Low', 'Medium', 'High'],
+                    datasets: [{
+                        label: 'Probability (%)',
+                        data: [
+                            (probs.low || 0) * 100,
+                            (probs.medium || 0) * 100,
+                            (probs.high || 0) * 100
+                        ],
+                        backgroundColor: [
+                            'rgba(75, 192, 192, 0.6)',
+                            'rgba(255, 206, 86, 0.6)',
+                            'rgba(255, 99, 132, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(255, 99, 132, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+            
+        } else {
+            alert('Error: ' + result.error);
+        }
+    } catch (error) {
+        alert('Error making prediction: ' + error.message);
+    }
+});
+
+// Fetch and render general AI analytics
+let histChartInstance = null;
+let deptChartInstance = null;
+let forecastChartInstance = null;
+
+async function loadAIAnalytics() {
+    try {
+        const response = await fetch('/ai/analytics');
+        const result = await response.json();
+        
+        if (result.success) {
+            const data = result.data;
+            
+            // Historical Trend
+            if (histChartInstance) histChartInstance.destroy();
+            histChartInstance = new Chart(document.getElementById('historicalTrendChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: data.historical.labels,
+                    datasets: [{
+                        label: 'Appointments',
+                        data: data.historical.data,
+                        borderColor: '#0d6efd',
+                        backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+            
+            // Department Distribution
+            if (deptChartInstance) deptChartInstance.destroy();
+            deptChartInstance = new Chart(document.getElementById('departmentDistributionChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: data.departments.labels,
+                    datasets: [{
+                        data: data.departments.data,
+                        backgroundColor: [
+                            '#0d6efd', '#198754', '#ffc107', '#dc3545', '#0dcaf0', '#6610f2'
+                        ]
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+            
+            // Weekly Forecast
+            if (forecastChartInstance) forecastChartInstance.destroy();
+            forecastChartInstance = new Chart(document.getElementById('weeklyForecastChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: data.forecast.labels,
+                    datasets: [{
+                        label: 'Expected Load (Score)',
+                        data: data.forecast.data,
+                        backgroundColor: '#6610f2',
+                        borderRadius: 4
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+    } catch (error) {
+        console.error('Error loading AI analytics:', error);
+    }
+}
+
+// Ensure load triggers
+document.addEventListener('DOMContentLoaded', loadAIAnalytics);
+
+</script>
+{% endblock %}

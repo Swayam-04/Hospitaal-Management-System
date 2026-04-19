@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 text-center mb-5">
+        <h1 style="color: var(--text-primary); font-size: var(--font-size-4xl); margin-bottom: var(--spacing-md);">
+            Welcome to Hospital Management System
+        </h1>
+        <p class="lead" style="color: var(--text-secondary); font-size: var(--font-size-lg);">
+            AI-powered healthcare management for small and medium hospitals in India
+        </p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-person-badge" style="font-size: 3rem; color: var(--accent-primary); margin-bottom: var(--spacing-md);"></i>
+                <h5 class="card-title mt-3" style="color: var(--text-primary);">For Patients</h5>
+                <p class="card-text" style="color: var(--text-secondary);">Book appointments, view your medical history, and manage your profile.</p>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Register as Patient</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-heart-pulse" style="font-size: 3rem; color: var(--success); margin-bottom: var(--spacing-md);"></i>
+                <h5 class="card-title mt-3" style="color: var(--text-primary);">For Doctors</h5>
+                <p class="card-text" style="color: var(--text-secondary);">Manage appointments, view patient details, and access AI insights.</p>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-success">Doctor Login</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-shield-check" style="font-size: 3rem; color: var(--warning); margin-bottom: var(--spacing-md);"></i>
+                <h5 class="card-title mt-3" style="color: var(--text-primary);">For Administrators</h5>
+                <p class="card-text" style="color: var(--text-secondary);">Manage doctors, view all appointments, and access AI predictions.</p>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-warning">Admin Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12 mb-4">
+        <h4 class="fw-bold">
+            <i class="bi bi-robot"></i> AI-Powered Features
+        </h4>
+        <p class="text-muted">
+            AI-driven operational intelligence (Non-clinical, NDHM compliant)
+        </p>
+    </div>
+
+    <!-- Feature -->
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="fw-semibold">📊 Appointment Load Prediction</h6>
+                <p class="text-muted mb-2">
+                    Predicts daily and hourly appointment volume to optimize doctor schedules.
+                </p>
+                <ul class="small">
+                    <li>Peak & low traffic detection</li>
+                    <li>Better OPD resource planning</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="fw-semibold">🧭 Patient Flow Optimization</h6>
+                <p class="text-muted mb-2">
+                    Reduces congestion by predicting patient movement across departments.
+                </p>
+                <ul class="small">
+                    <li>Shorter queues</li>
+                    <li>Improved service delivery</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="fw-semibold">🛏️ Bed & Ward Utilization</h6>
+                <p class="text-muted mb-2">
+                    Forecasts ICU and ward occupancy to support emergency planning.
+                </p>
+                <ul class="small">
+                    <li>Avoids bed shortages</li>
+                    <li>Emergency readiness</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="fw-semibold">🤖 Patient Support Chatbot</h6>
+                <p class="text-muted mb-2">
+                    24×7 non-clinical chatbot for appointments and billing queries.
+                </p>
+                <ul class="small">
+                    <li>NLP-based AI</li>
+                    <li>No diagnosis or treatment</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="fw-semibold">📈 AI Analytics Dashboard</h6>
+                <p class="text-muted mb-2">
+                    Real-time insights into patient trends and department performance.
+                </p>
+                <ul class="small">
+                    <li>Operational monitoring</li>
+                    <li>Decision support</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="fw-semibold">🔐 NDHM Compliance</h6>
+                <p class="text-muted mb-2">
+                    Ensures data privacy and security as per Indian healthcare standards.
+                </p>
+                <ul class="small">
+                    <li>Secure EHR</li>
+                    <li>No clinical AI decisions</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

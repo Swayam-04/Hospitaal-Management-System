@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Departments & Doctors{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-diagram-3"></i> Medical Departments</h2>
+    <a href="{{ url_for('patient.book_appointment') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i> Book Appointment
+    </a>
+</div>
+
+<!-- Department filter tabs -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('patient.departments') }}" class="btn btn-sm {% if not selected_dept %}btn-primary{% else %}btn-secondary{% endif %}">
+        All Departments
+    </a>
+    {% for dept in departments_data.keys() %}
+    <a href="{{ url_for('patient.departments', dept=dept) }}" class="btn btn-sm {% if selected_dept == dept %}btn-primary{% else %}btn-secondary{% endif %}">
+        {{ dept }}
+    </a>
+    {% endfor %}
+</div>
+
+{% if departments_data %}
+    {% if selected_dept and selected_doctors %}
+    <!-- Filtered view - selected dept -->
+    <div class="card mb-4">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+                <div style="width:38px;height:38px;background:linear-gradient(135deg,#1a73e8,#00897b);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;">
+                    <i class="bi bi-hospital"></i>
+                </div>
+                <strong>{{ selected_dept }}</strong>
+            </div>
+            <span class="badge" style="background:var(--info-light);color:var(--accent-primary);border:1px solid rgba(26,115,232,0.3);">
+                {{ selected_doctors | length }} Specialist{{ 's' if selected_doctors | length != 1 else '' }}
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                {% for doc in selected_doctors %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100" style="border: 1px solid var(--border-secondary) !important; transition: all 0.25s ease;">
+                        <div class="card-body p-3">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div style="width:48px;height:48px;background:linear-gradient(135deg,#1a73e8,#00897b);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.1rem;flex-shrink:0;">
+                                    {{ doc.user.name[0].upper() if doc.user else 'D' }}
+                                </div>
+                                <div>
+                                    <div style="font-weight:700;color:var(--text-primary);">Dr. {{ doc.user.name if doc.user else 'Unknown' }}</div>
+                                    <div style="font-size:0.78rem;color:var(--text-muted);">{{ doc.specialization }}</div>
+                                </div>
+                            </div>
+                            <div style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.5rem;">
+                                <i class="bi bi-award me-1" style="color:var(--accent-primary);"></i> {{ doc.qualification or 'MBBS' }}
+                            </div>
+                            <div style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.75rem;">
+                                <i class="bi bi-briefcase me-1" style="color:var(--accent-primary);"></i> {{ doc.experience_years }} yrs experience
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between">
+                                {% if doc.status == 'call_off' %}
+                                    <span class="badge-status-call_off"><i class="bi bi-circle-fill" style="font-size:0.45rem;"></i> Call Off</span>
+                                {% elif doc.status == 'leave' %}
+                                    <span class="badge-status-leave"><i class="bi bi-circle-fill" style="font-size:0.45rem;"></i> On Leave</span>
+                                {% else %}
+                                    <span class="badge-status-available"><i class="bi bi-circle-fill" style="font-size:0.45rem;"></i> Available</span>
+                                {% endif %}
+                                {% if not doc.status or doc.status == 'available' %}
+                                <a href="{{ url_for('patient.book_appointment') }}?doctor_id={{ doc.id }}" class="btn btn-primary btn-sm">
+                                    Book
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Grid of all departments -->
+    <div class="row g-3">
+        {% for dept, doctors in departments_data.items() %}
+        <div class="col-md-6 col-lg-4">
+            <a href="{{ url_for('patient.departments', dept=dept) }}" class="text-decoration-none">
+                <div class="department-card h-100">
+                    <div class="dept-icon">
+                        <i class="bi bi-hospital-fill"></i>
+                    </div>
+                    <div style="font-weight:700;font-size:1.05rem;color:var(--text-primary);margin-bottom:0.5rem;">{{ dept }}</div>
+                    <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;">
+                        {{ doctors | length }} specialist{{ 's' if doctors | length != 1 else '' }}
+                    </div>
+                    <!-- Doctor mini list -->
+                    {% for doc in doctors[:3] %}
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <div style="width:24px;height:24px;background:linear-gradient(135deg,#1a73e8,#00897b);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.65rem;font-weight:600;flex-shrink:0;">
+                            {{ doc.user.name[0].upper() if doc.user else 'D' }}
+                        </div>
+                        <div style="font-size:0.8rem;color:var(--text-secondary);">Dr. {{ doc.user.name if doc.user else 'Unknown' }}</div>
+                        {% if doc.status == 'call_off' %}
+                            <span class="badge-status-call_off" style="font-size:0.6rem;padding:2px 6px;">Call Off</span>
+                        {% elif doc.status == 'leave' %}
+                            <span class="badge-status-leave" style="font-size:0.6rem;padding:2px 6px;">Leave</span>
+                        {% else %}
+                            <span class="badge-status-available" style="font-size:0.6rem;padding:2px 6px;">✓</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    {% if doctors | length > 3 %}
+                    <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.5rem;">+{{ doctors | length - 3 }} more</div>
+                    {% endif %}
+                    <div style="margin-top:auto;padding-top:1rem;">
+                        <span class="text-accent" style="font-size:0.85rem;font-weight:500;">View Specialists →</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% else %}
+<div class="card">
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-diagram-3" style="font-size:3rem;opacity:0.3;"></i>
+        <p class="mt-3">No departments available yet.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

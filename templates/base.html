@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hospital Management System{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Custom Theme & Components -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <style>
+        /* ============================================
+           HOSPITAL NAVBAR - Deep Navy + Medical Blue
+           ============================================ */
+        nav.navbar.navbar-modern,
+        .navbar.navbar-modern {
+            background: linear-gradient(135deg, #0d2137 0%, #102a47 60%, #0d2137 100%) !important;
+            border-bottom: 3px solid #1a73e8 !important;
+            box-shadow: 0 4px 20px rgba(13, 33, 55, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+            padding: 0.6rem 0 !important;
+            min-height: 64px !important;
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 1030 !important;
+            transition: all 0.3s ease !important;
+        }
+
+        .navbar-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #1a73e8 0%, #00897b 50%, #1a73e8 100%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .navbar-modern>.container-fluid {
+            position: relative;
+            z-index: 1;
+        }
+
+        nav.navbar-modern .navbar-brand,
+        .navbar-modern .navbar-brand {
+            font-weight: 700 !important;
+            font-size: 1.15rem !important;
+            color: #ffffff !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.6rem !important;
+            padding: 0.4rem 0.8rem !important;
+            border-radius: 8px !important;
+            transition: all 0.3s ease !important;
+            text-decoration: none !important;
+        }
+
+        .navbar-modern .navbar-brand .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #1a73e8, #00897b);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: white;
+            box-shadow: 0 2px 8px rgba(26, 115, 232, 0.4);
+            flex-shrink: 0;
+        }
+
+        .navbar-modern .navbar-brand:hover {
+            color: #60a5fa !important;
+            background: rgba(26, 115, 232, 0.1) !important;
+        }
+
+        nav.navbar-modern .navbar-nav .nav-link,
+        .navbar-modern .navbar-nav .nav-link {
+            color: rgba(255, 255, 255, 0.85) !important;
+            font-weight: 500 !important;
+            font-size: 0.88rem !important;
+            padding: 0.5rem 0.9rem !important;
+            margin: 0 0.1rem !important;
+            border-radius: 7px !important;
+            transition: all 0.25s ease !important;
+        }
+
+        nav.navbar-modern .navbar-nav .nav-link:hover,
+        .navbar-modern .navbar-nav .nav-link:hover {
+            color: #ffffff !important;
+            background: rgba(26, 115, 232, 0.25) !important;
+        }
+
+        .navbar-modern .navbar-nav .nav-link.active {
+            color: #ffffff !important;
+            background: rgba(26, 115, 232, 0.35) !important;
+            border-bottom: 2px solid #60a5fa;
+        }
+
+        nav.navbar-modern .navbar-nav .dropdown-toggle,
+        .navbar-modern .navbar-nav .dropdown-toggle {
+            color: rgba(255, 255, 255, 0.9) !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.4rem !important;
+            padding: 0.5rem 0.9rem !important;
+            border-radius: 7px !important;
+            background: rgba(26, 115, 232, 0.15) !important;
+            border: 1px solid rgba(26, 115, 232, 0.3) !important;
+            transition: all 0.25s ease !important;
+        }
+
+        nav.navbar-modern .navbar-nav .dropdown-toggle:hover,
+        .navbar-modern .navbar-nav .dropdown-toggle:hover {
+            background: rgba(26, 115, 232, 0.3) !important;
+            border-color: rgba(26, 115, 232, 0.5) !important;
+            color: #ffffff !important;
+        }
+
+        .navbar-modern .navbar-nav .dropdown-toggle .user-avatar {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #1a73e8, #00897b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        nav.navbar-modern .dropdown-menu,
+        .navbar-modern .dropdown-menu {
+            background: #ffffff !important;
+            border: 1px solid rgba(26, 115, 232, 0.15) !important;
+            box-shadow: 0 12px 40px rgba(13, 33, 55, 0.2), 0 4px 12px rgba(0, 0, 0, 0.12) !important;
+            border-radius: 10px !important;
+            padding: 0.4rem 0 !important;
+            margin-top: 0.5rem !important;
+            min-width: 210px !important;
+            z-index: 9999 !important;
+            overflow: visible !important;
+        }
+
+        .navbar-modern .dropdown-item {
+            color: #4a5568 !important;
+            padding: 0.6rem 1.2rem;
+            transition: all 0.2s ease;
+            font-size: 0.88rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .navbar-modern .dropdown-item:hover {
+            background: #f0f6ff !important;
+            color: #1a73e8 !important;
+        }
+
+        .navbar-modern .dropdown-divider {
+            border-color: rgba(26, 115, 232, 0.1);
+            margin: 0.3rem 0;
+        }
+
+        .navbar-modern .navbar-toggler {
+            border: 1px solid rgba(26, 115, 232, 0.4);
+            padding: 0.4rem 0.6rem;
+            border-radius: 7px;
+            background: rgba(26, 115, 232, 0.1);
+        }
+
+        .navbar-modern .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255,255,255,0.9)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        .navbar-modern .container-fluid {
+            padding: 0 1.5rem;
+        }
+
+        .nav-role-badge {
+            font-size: 0.68rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .nav-role-badge.admin {
+            background: rgba(229, 62, 62, 0.2);
+            color: #fc8181;
+        }
+
+        .nav-role-badge.doctor {
+            background: rgba(26, 115, 232, 0.2);
+            color: #60a5fa;
+        }
+
+        .nav-role-badge.patient {
+            background: rgba(0, 137, 123, 0.2);
+            color: #4db6ac;
+        }
+
+        @media (max-width: 991px) {
+            .navbar-modern .navbar-nav {
+                padding: 0.8rem 0;
+            }
+
+            .navbar-modern .navbar-nav .nav-link {
+                padding: 0.65rem 1rem !important;
+                margin: 0.1rem 0;
+            }
+
+            .navbar-modern .container-fluid {
+                padding: 0 1rem;
+            }
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #0d2137 0%, #102a47 100%);
+            border-top: 3px solid #1a73e8;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 2rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer p {
+            margin-bottom: 0.25rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .footer .footer-brand {
+            color: #60a5fa;
+            font-weight: 600;
+        }
+
+        .card {
+            border: 1px solid #e2e8f0 !important;
+            background: #ffffff !important;
+        }
+
+        .stat-card {
+            border: 1px solid #e2e8f0 !important;
+            background: #ffffff !important;
+        }
+
+        /* ── DROPDOWN Z-INDEX NUCLEAR FIX ─────────────────────────────────────
+           Bootstrap dropdowns inside sticky navbars can be beaten by
+           positioned page elements.  This rule-set guarantees the dropdown
+           always renders on top of every page element. ───────────────────── */
+
+        /* Navbar stacking context - sits above everything */
+        .navbar-modern,
+        .navbar.navbar-modern {
+            z-index: 1040 !important;
+        }
+
+        /* The dropdown container when open */
+        .navbar-modern .nav-item.dropdown.show {
+            z-index: 100000 !important;
+        }
+
+        /* The dropdown menu panel - absolute winner */
+        .navbar-modern .dropdown-menu,
+        .navbar .dropdown-menu.show,
+        .navbar-nav .dropdown-menu.show,
+        .dropdown-menu.show {
+            z-index: 2147483647 !important;
+            position: absolute !important;
+        }
+
+        /* Bootstrap's navbar-collapse uses transform on mobile which
+           traps dropdowns — remove it. */
+        .navbar-collapse {
+            transform: none !important;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- Navigation - Hospital Theme -->
+    <nav class="navbar navbar-expand-lg navbar-modern">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <div class="brand-icon"><i class="bi bi-hospital-fill"></i></div>
+                <div>
+                    <div style="font-size:1rem; font-weight:700; line-height:1.2;">MediCare HMS</div>
+                    <div style="font-size:0.6rem; color:rgba(255,255,255,0.5); letter-spacing:0.5px;">AI-Powered
+                        Hospital System</div>
+                </div>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    {% if session.user_role == 'admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.dashboard') }}"><i
+                                class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.list_doctors') }}"><i
+                                class="bi bi-person-badge me-1"></i>Doctors</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.doctor_status_overview') }}"><i
+                                class="bi bi-activity me-1"></i>Doctor Status</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.departments') }}"><i
+                                class="bi bi-diagram-3 me-1"></i>Departments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.list_patients') }}"><i
+                                class="bi bi-people me-1"></i>Patients</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin.list_appointments') }}"><i
+                                class="bi bi-calendar3 me-1"></i>Appointments</a>
+                    </li>
+                    {% elif session.user_role == 'doctor' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('doctor.dashboard') }}"><i
+                                class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('doctor.appointments') }}"><i
+                                class="bi bi-calendar3 me-1"></i>Appointments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('doctor.leave_management') }}"><i
+                                class="bi bi-calendar2-week me-1"></i>Leave / Status</a>
+                    </li>
+                    {% elif session.user_role == 'patient' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('patient.dashboard') }}"><i
+                                class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('patient.appointments') }}"><i
+                                class="bi bi-calendar3 me-1"></i>My Appointments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('patient.departments') }}"><i
+                                class="bi bi-diagram-3 me-1"></i>Departments</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('patient.book_appointment') }}"><i
+                                class="bi bi-plus-circle me-1"></i>Book Appointment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('patient.profile') }}"><i
+                                class="bi bi-person me-1"></i>Profile</a>
+                    </li>
+                    {% endif %}
+                </ul>
+
+                <ul class="navbar-nav align-items-center">
+                    {% if session.user_id %}
+                    <li class="nav-item me-2">
+                        <span class="nav-role-badge {{ session.user_role }}">{{ session.user_role }}</span>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="user-avatar">{{ session.user_name[0].upper() if session.user_name else 'U' }}
+                            </div>
+                            <span>{{ session.user_name }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            <li><span class="dropdown-item-text ps-3 text-muted" style="font-size:0.78rem;">Signed in as
+                                    <strong>{{ session.user_role }}</strong></span></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            {% if session.user_role == 'patient' %}
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('patient.profile') }}">
+                                    <i class="bi bi-person-circle" style="color:#1a73e8;"></i> My Profile
+                                </a>
+                            </li>
+                            {% endif %}
+                            <li>
+                                <form method="POST" action="{{ url_for('auth.logout') }}" id="logout-form"
+                                    style="margin:0;padding:0;">
+                                    <button type="submit" class="dropdown-item"
+                                        style="color:#e53e3e !important;background:none;border:none;width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;gap:0.5rem;padding:0.6rem 1.2rem;">
+                                        <i class="bi bi-box-arrow-right" style="color:#e53e3e;"></i> Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('auth.login') }}"><i
+                                class="bi bi-box-arrow-in-right me-1"></i>Login</a>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">
+                            <i class="bi bi-person-plus me-1"></i>Register
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show"
+            role="alert">
+            <i
+                class="bi bi-{{ 'check-circle-fill' if category == 'success' else 'exclamation-triangle-fill' if category == 'warning' else 'x-circle-fill' if category == 'error' else 'info-circle-fill' }} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <div class="container mt-4" style="min-height: calc(100vh - 200px);">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto">
+        <div class="container text-center">
+            <p class="mb-1">
+                <i class="bi bi-hospital-fill me-2" style="color:#1a73e8;"></i>
+                <span class="footer-brand">MediCare Hospital Management System</span>
+            </p>
+            <p class="mb-0">
+                <small>&copy; 2026 &nbsp;|&nbsp; NDHM Compliant &nbsp;|&nbsp; AI-Assisted Operational Planning Only
+                    &mdash; Not for Medical Diagnosis</small>
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.navbar-modern .nav-link:not(.dropdown-toggle)');
+            navLinks.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && (href === currentPath || (currentPath.startsWith(href) && href !== '/'))) {
+                    link.classList.add('active');
+                }
+            });
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

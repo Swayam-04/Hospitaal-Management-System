@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Doctor Status Overview - Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-activity"></i> Doctor Status Overview</h2>
+    <a href="{{ url_for('admin.list_doctors') }}" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Back to Doctors
+    </a>
+</div>
+
+<!-- Status Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card success p-3">
+            <div class="d-flex align-items-center gap-3">
+                <div style="width:48px;height:48px;background:var(--success-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--success)">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px;">Available</div>
+                    <div style="font-size:1.8rem;font-weight:700;color:var(--success);">
+                        {{ doctors | selectattr('status', 'equalto', 'available') | list | length }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card danger p-3">
+            <div class="d-flex align-items-center gap-3">
+                <div style="width:48px;height:48px;background:var(--danger-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--danger)">
+                    <i class="bi bi-telephone-x-fill"></i>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px;">Call Off</div>
+                    <div style="font-size:1.8rem;font-weight:700;color:var(--danger);">
+                        {{ doctors | selectattr('status', 'equalto', 'call_off') | list | length }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card warning p-3">
+            <div class="d-flex align-items-center gap-3">
+                <div style="width:48px;height:48px;background:var(--warning-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--warning)">
+                    <i class="bi bi-calendar2-x-fill"></i>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px;">On Leave</div>
+                    <div style="font-size:1.8rem;font-weight:700;color:var(--warning);">
+                        {{ doctors | selectattr('status', 'equalto', 'leave') | list | length }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Doctor Status Table -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong><i class="bi bi-person-badge me-2" style="color:var(--accent-primary);"></i>All Doctors — Live Status</strong>
+    </div>
+    <div class="card-body p-0">
+        {% if doctors %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Department</th>
+                        <th>Specialization</th>
+                        <th>Current Status</th>
+                        <th>Note</th>
+                        <th>Change Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in doctors %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width:36px;height:36px;background:linear-gradient(135deg,#1a73e8,#00897b);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:0.9rem;">
+                                    {{ doc.user.name[0].upper() if doc.user else 'D' }}
+                                </div>
+                                <div>
+                                    <div style="font-weight:600;color:var(--text-primary);">Dr. {{ doc.user.name if doc.user else 'Unknown' }}</div>
+                                    <div style="font-size:0.78rem;color:var(--text-muted);">{{ doc.user.email if doc.user else '' }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span style="font-weight:500;">{{ doc.department }}</span></td>
+                        <td>{{ doc.specialization }}</td>
+                        <td>
+                            {% if doc.status == 'available' %}
+                                <span class="badge-status-available"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> Available</span>
+                            {% elif doc.status == 'call_off' %}
+                                <span class="badge-status-call_off"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> Call Off</span>
+                            {% elif doc.status == 'leave' %}
+                                <span class="badge-status-leave"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> On Leave</span>
+                            {% else %}
+                                <span class="badge-status-available"><i class="bi bi-circle-fill" style="font-size:0.5rem;"></i> Available</span>
+                            {% endif %}
+                        </td>
+                        <td><small class="text-muted">{{ doc.status_note or '—' }}</small></td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.set_doctor_status', doctor_id=doc.id) }}" class="d-flex gap-2 align-items-center">
+                                <select name="status" class="form-select form-select-sm" style="width:auto;">
+                                    <option value="available" {% if doc.status == 'available' %}selected{% endif %}>Available</option>
+                                    <option value="call_off" {% if doc.status == 'call_off' %}selected{% endif %}>Call Off</option>
+                                    <option value="leave" {% if doc.status == 'leave' %}selected{% endif %}>Leave</option>
+                                </select>
+                                <input type="text" name="note" class="form-control form-control-sm" placeholder="Note (optional)" style="width:130px;">
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-save me-1"></i>Save
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-person-badge" style="font-size:3rem;opacity:0.3;"></i>
+            <p class="mt-3">No doctors found.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Pending Leave Requests -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong><i class="bi bi-calendar2-week me-2" style="color:var(--warning);"></i>Leave Requests</strong>
+        <span class="badge" style="background:var(--warning-light);color:var(--warning);border:1px solid rgba(245,158,11,0.3);">
+            {{ pending_leaves | selectattr('approved', 'equalto', 'pending') | list | length }} Pending
+        </span>
+    </div>
+    <div class="card-body p-0">
+        {% if pending_leaves %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Dept</th>
+                        <th>Leave Date</th>
+                        <th>Type</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leave in pending_leaves %}
+                    <tr>
+                        <td><strong>Dr. {{ leave.doctor.user.name if leave.doctor and leave.doctor.user else 'Unknown' }}</strong></td>
+                        <td>{{ leave.doctor.department if leave.doctor else '—' }}</td>
+                        <td>{{ leave.leave_date }}</td>
+                        <td>
+                            <span class="badge" style="background:var(--info-light);color:var(--accent-primary);border:1px solid rgba(26,115,232,0.3);">
+                                {{ leave.leave_type | title }}
+                            </span>
+                        </td>
+                        <td><small>{{ leave.reason or '—' }}</small></td>
+                        <td>
+                            {% if leave.approved == 'pending' %}
+                                <span class="badge" style="background:var(--warning-light);color:#b45309;border:1px solid rgba(245,158,11,0.3);">Pending</span>
+                            {% elif leave.approved == 'approved' %}
+                                <span class="badge-status-available">Approved</span>
+                            {% else %}
+                                <span class="badge-status-call_off">Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if leave.approved == 'pending' %}
+                            <div class="d-flex gap-1">
+                                <form method="POST" action="{{ url_for('admin.approve_leave', leave_id=leave.id) }}">
+                                    <button type="submit" class="btn btn-success btn-sm">
+                                        <i class="bi bi-check-lg"></i> Approve
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('admin.reject_leave', leave_id=leave.id) }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="bi bi-x-lg"></i> Reject
+                                    </button>
+                                </form>
+                            </div>
+                            {% else %}
+                            <small class="text-muted">Reviewed {{ leave.reviewed_at.strftime('%d %b') if leave.reviewed_at else '' }}</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">
+            <i class="bi bi-calendar-check" style="font-size:2rem;opacity:0.3;"></i>
+            <p class="mt-2">No leave requests yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

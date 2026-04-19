@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Patient{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-person"></i> My Profile</h2>
+
+{% if patient %}
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">Personal Information</h5>
+        <hr>
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Name:</strong> {{ patient.user.name if patient.user else 'N/A' }}</p>
+                <p><strong>Email:</strong> {{ patient.user.email if patient.user else 'N/A' }}</p>
+                <p><strong>Phone:</strong> {{ patient.phone or 'N/A' }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Date of Birth:</strong> {{ patient.date_of_birth.strftime('%Y-%m-%d') if patient.date_of_birth else 'N/A' }}</p>
+                <p><strong>Gender:</strong> {{ patient.gender or 'N/A' }}</p>
+                <p><strong>Emergency Contact:</strong> {{ patient.emergency_contact or 'N/A' }}</p>
+            </div>
+        </div>
+        <hr>
+        <p><strong>Address:</strong> {{ patient.address or 'N/A' }}</p>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning">Profile not found</div>
+{% endif %}
+{% endblock %}

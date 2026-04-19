@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Appointments - Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-calendar-check"></i> All Appointments</h2>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="adminAppointmentsTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Department</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Reason</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in appointments %}
+                    <tr id="appt-row-{{ appointment.id }}">
+                        <td><strong>{{ appointment.id }}</strong></td>
+                        <td>{{ appointment.patient.user.name if appointment.patient and appointment.patient.user else 'N/A' }}</td>
+                        <td>{{ appointment.doctor.user.name if appointment.doctor and appointment.doctor.user else 'N/A' }}</td>
+                        <td><small class="text-muted">{{ appointment.doctor.department if appointment.doctor else 'N/A' }}</small></td>
+                        <td>{{ appointment.appointment_date.strftime('%d %b %Y') if appointment.appointment_date else 'N/A' }}</td>
+                        <td>{{ appointment.appointment_time.strftime('%H:%M') if appointment.appointment_time else 'N/A' }}</td>
+                        <td id="badge-{{ appointment.id }}">
+                            {% if appointment.status == 'completed' %}
+                                <span class="badge-status-available"><i class="bi bi-circle-fill" style="font-size:0.45rem;"></i> Completed</span>
+                            {% elif appointment.status == 'cancelled' %}
+                                <span class="badge-status-call_off"><i class="bi bi-circle-fill" style="font-size:0.45rem;"></i> Cancelled</span>
+                            {% else %}
+                                <span class="badge-status-leave"><i class="bi bi-circle-fill" style="font-size:0.45rem;"></i> Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if appointment.payment_status == 'Paid' %}
+                                <span class="badge bg-success" style="font-size:0.75rem;"><i class="bi bi-check-circle-fill"></i> Paid</span>
+                            {% elif appointment.payment_status == 'Failed' %}
+                                <span class="badge bg-danger" style="font-size:0.75rem;"><i class="bi bi-x-circle-fill"></i> Failed</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark" style="font-size:0.75rem;"><i class="bi bi-hourglass-split"></i> Pending</span>
+                            {% endif %}
+                        </td>
+                        <td><small class="text-muted">{{ appointment.reason or '—' }}</small></td>
+                        <td>
+                            <button type="button"
+                                    class="btn btn-sm btn-primary"
+                                    data-id="{{ appointment.id }}"
+                                    data-status="{{ appointment.status }}"
+                                    data-notes="{{ appointment.notes or '' }}"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#updateStatusModal"
+                                    onclick="prepareModal(this)">
+                                <i class="bi bi-pencil-square me-1"></i> Update
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="10" class="text-center py-4 text-muted">
+                            <i class="bi bi-calendar3" style="font-size:2rem;opacity:0.3;"></i>
+                            <p class="mt-2 mb-0">No appointments found.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ── Update Status Modal ─────────────────────────────────────────────────── -->
+<div class="modal fade" id="updateStatusModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-modal="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border:none;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(13,33,55,0.25);">
+            <!-- Header -->
+            <div class="modal-header" style="background:linear-gradient(135deg,#0d2137,#102a47);border-bottom:none;padding:1.2rem 1.5rem;">
+                <h5 class="modal-title" id="updateModalLabel" style="color:#fff;font-weight:600;">
+                    <i class="bi bi-pencil-square me-2" style="color:#60a5fa;"></i>Update Appointment Status
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body p-4">
+                <input type="hidden" id="modal-appt-id" value="">
+                <div class="form-group mb-3">
+                    <label class="form-label fw-semibold">Status</label>
+                    <select class="form-select" id="modal-status-select" required>
+                        <option value="pending">⏳ Pending</option>
+                        <option value="completed">✅ Completed</option>
+                        <option value="cancelled">❌ Cancelled</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label fw-semibold">Notes <span class="text-muted fw-normal">(Optional)</span></label>
+                    <textarea class="form-control" id="modal-notes" rows="3" placeholder="Add admin notes about this appointment..."></textarea>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="modal-footer" style="border-top:1px solid var(--border-secondary);padding:1rem 1.5rem;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-primary" id="updateStatusBtn" onclick="submitUpdate()">
+                    <i class="bi bi-check-lg me-1"></i>Update Status
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Toast Notification ──────────────────────────────────────────────────── -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+    <div id="apptToast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body fw-semibold" id="toastMsg"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ── Global backdrop cleanup (belt + suspenders) ───────────────────────────────
+document.addEventListener('hidden.bs.modal', function () {
+    document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+    document.body.classList.remove('modal-open');
+    document.body.style = "";
+});
+
+// ── Fill modal fields (runs synchronously before Bootstrap shows modal) ───────
+function prepareModal(btn) {
+    document.getElementById('modal-appt-id').value       = btn.dataset.id;
+    document.getElementById('modal-status-select').value = btn.dataset.status || 'pending';
+    document.getElementById('modal-notes').value         = btn.dataset.notes || '';
+}
+
+function renderBadge(status) {
+    const map = {
+        completed: '<span class="badge-status-available"><i class="bi bi-circle-fill" style="font-size:0.45rem;"></i> Completed</span>',
+        cancelled: '<span class="badge-status-call_off"><i class="bi bi-circle-fill" style="font-size:0.45rem;"></i> Cancelled</span>',
+        pending:   '<span class="badge-status-leave"><i class="bi bi-circle-fill" style="font-size:0.45rem;"></i> Pending</span>'
+    };
+    return map[status] || map['pending'];
+}
+
+function showToast(message, success) {
+    const toast = document.getElementById('apptToast');
+    toast.className = 'toast align-items-center border-0 text-white ' +
+                      (success ? 'bg-success' : 'bg-danger');
+    document.getElementById('toastMsg').textContent = (success ? '✅ ' : '❌ ') + message;
+    bootstrap.Toast.getOrCreateInstance(toast, { delay: 3500 }).show();
+}
+
+async function submitUpdate() {
+    const modalElement = document.getElementById('updateStatusModal');
+    const modalInstance = bootstrap.Modal.getInstance(modalElement) || new bootstrap.Modal(modalElement);
+
+    const apptId = document.getElementById('modal-appt-id').value;
+    const status  = document.getElementById('modal-status-select').value;
+    const notes   = document.getElementById('modal-notes').value;
+    const btn     = document.getElementById('updateStatusBtn');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving…';
+
+    // ── Send update to server ─────────────────────────────────────────
+    try {
+        const resp = await fetch(`/admin/appointments/${apptId}/update-status`, {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body:    JSON.stringify({ status: status, notes: notes })
+        });
+
+        let data = {};
+        try { data = await resp.json(); } catch (_) {}
+
+        if (resp.ok) {
+            showToast(data.message || 'Status updated successfully', true);
+            // Hide modal and reload on success
+            modalInstance.hide();
+            setTimeout(() => location.reload(), 500);
+        } else {
+            showToast(data.message || 'Update failed — please retry', false);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Update Status';
+        }
+    } catch (err) {
+        showToast('Network error: ' + err.message, false);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Update Status';
+    }
+}
+</script>
+{% endblock %}

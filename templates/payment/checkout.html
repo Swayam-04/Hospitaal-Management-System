@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}Payment Checkout - MediCare HMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.checkout-card { max-width: 560px; }
+.order-card { max-width: 380px; }
+.tab-btn { cursor: pointer; transition: all 0.2s; }
+.tab-btn.active { border-color: var(--accent-primary) !important; background: var(--info-light) !important; color: var(--accent-primary) !important; }
+.payment-panel { display: none; }
+.payment-panel.active { display: block; }
+.card-number-display { letter-spacing: 3px; font-family: 'Courier New', monospace; font-size: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-credit-card"></i> Secure Payment</h2>
+    <a href="{{ url_for('patient.appointments') }}" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+</div>
+
+<div class="row g-4 justify-content-center">
+    <!-- Checkout Form -->
+    <div class="col-lg-6">
+        <div class="card checkout-card">
+            <div class="card-header">
+                <strong><i class="bi bi-shield-lock me-2" style="color:var(--success);"></i>Secure Payment Gateway</strong>
+                <div style="font-size:0.75rem;color:var(--text-muted);font-weight:400;">256-bit SSL encrypted</div>
+            </div>
+            <div class="card-body">
+                <!-- Payment Method Tabs -->
+                <div class="row g-2 mb-4">
+                    <div class="col-4">
+                        <div class="payment-method-tab active" onclick="switchTab('card')" id="tab-card">
+                            <i class="bi bi-credit-card d-block" style="font-size:1.3rem;"></i>
+                            <div style="font-size:0.8rem;margin-top:4px;">Debit/Credit</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="payment-method-tab" onclick="switchTab('upi')" id="tab-upi">
+                            <i class="bi bi-phone d-block" style="font-size:1.3rem;"></i>
+                            <div style="font-size:0.8rem;margin-top:4px;">UPI</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="payment-method-tab" onclick="switchTab('netbanking')" id="tab-netbanking">
+                            <i class="bi bi-bank d-block" style="font-size:1.3rem;"></i>
+                            <div style="font-size:0.8rem;margin-top:4px;">Net Banking</div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('payment.process_payment') }}" id="payment-form">
+                    <input type="hidden" name="appointment_id" value="{{ appointment.id if appointment else '' }}">
+                    <input type="hidden" name="amount" value="{{ amount }}">
+                    <input type="hidden" name="payment_method" id="payment_method_input" value="card">
+
+                    <!-- Razorpay UI Panel -->
+                    <div class="payment-panel active" id="panel-razorpay" style="text-align: center; padding: 2rem;">
+                        <i class="bi bi-shield-check" style="font-size: 3rem; color: var(--success);"></i>
+                        <h5 class="mt-3">Secure Payment processing via Razorpay</h5>
+                        <p class="text-muted mb-0">You will be redirected to Razorpay to complete your payment.</p>
+                    </div>
+
+                    <!-- Pay Button -->
+                    <div class="mt-3">
+                        <button type="submit" id="pay-btn" class="btn btn-primary w-100" style="font-size:1.05rem;padding:0.8rem;">
+                            <i class="bi bi-lock-fill me-2"></i>Pay ₹{{ amount }} Securely
+                        </button>
+                        <div class="text-center mt-2" style="font-size:0.75rem;color:var(--text-muted);">
+                            <i class="bi bi-shield-check me-1" style="color:var(--success);"></i>
+                            Your payment is protected by 256-bit SSL encryption
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="col-lg-4">
+        <div class="card order-card">
+            <div class="card-header">
+                <strong><i class="bi bi-receipt me-2" style="color:var(--accent-primary);"></i>Order Summary</strong>
+            </div>
+            <div class="card-body">
+                {% if appointment %}
+                <div class="d-flex align-items-center gap-3 mb-3 p-3" style="background:var(--info-light);border-radius:10px;">
+                    <div style="width:44px;height:44px;background:linear-gradient(135deg,#1a73e8,#00897b);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;flex-shrink:0;">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight:600;">Dr. {{ appointment.doctor.user.name if appointment.doctor and appointment.doctor.user else 'Doctor' }}</div>
+                        <div style="font-size:0.8rem;color:var(--text-muted);">{{ appointment.doctor.department if appointment.doctor else '' }}</div>
+                    </div>
+                </div>
+                <div style="border-top:1px solid var(--border-secondary);padding-top:1rem;">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted" style="font-size:0.9rem;">Date</span>
+                        <span style="font-weight:500;">{{ appointment.appointment_date }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted" style="font-size:0.9rem;">Time</span>
+                        <span style="font-weight:500;">{{ appointment.appointment_time }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted" style="font-size:0.9rem;">Consultation Fee</span>
+                        <span style="font-weight:500;">₹{{ amount }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted" style="font-size:0.9rem;">Convenience Fee</span>
+                        <span style="font-weight:500;color:var(--success);">FREE</span>
+                    </div>
+                    <div class="d-flex justify-content-between pt-2" style="border-top:2px solid var(--accent-primary);margin-top:0.5rem;">
+                        <span style="font-weight:700;">Total Payable</span>
+                        <span style="font-weight:700;font-size:1.1rem;color:var(--accent-primary);">₹{{ amount }}</span>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-muted">Appointment details not found.</p>
+                {% endif %}
+
+                <!-- Trust badges -->
+                <div class="mt-4 pt-3" style="border-top:1px solid var(--border-secondary);">
+                    <div style="font-size:0.75rem;color:var(--text-muted);text-align:center;margin-bottom:0.5rem;">Accepted Payment Methods</div>
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        <span style="font-size:0.75rem;background:var(--bg-tertiary);padding:4px 8px;border-radius:5px;color:var(--text-secondary);">Visa</span>
+                        <span style="font-size:0.75rem;background:var(--bg-tertiary);padding:4px 8px;border-radius:5px;color:var(--text-secondary);">Mastercard</span>
+                        <span style="font-size:0.75rem;background:var(--bg-tertiary);padding:4px 8px;border-radius:5px;color:var(--text-secondary);">UPI</span>
+                        <span style="font-size:0.75rem;background:var(--bg-tertiary);padding:4px 8px;border-radius:5px;color:var(--text-secondary);">NetBanking</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+function switchTab(method) {
+    // Styling tabs visually
+    document.querySelectorAll('.payment-method-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + method).classList.add('active');
+    document.getElementById('payment_method_input').value = method;
+}
+
+document.getElementById('payment-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('pay-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+    
+    try {
+        // Create Order via Proxy
+        const response = await fetch('/payment/create-payment', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                appointment_id: document.querySelector('input[name="appointment_id"]').value,
+                amount: document.querySelector('input[name="amount"]').value
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            var options = {
+                "key": data.key,
+                "amount": data.amount,
+                "currency": data.currency,
+                "name": data.name,
+                "description": data.description,
+                "order_id": data.order_id,
+                "prefill": data.prefill,
+                "handler": async function (response) {
+                    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Verifying...';
+                    // Verify Payment
+                    try {
+                        const verifyRes = await fetch('/payment/verify-payment', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_order_id: response.razorpay_order_id,
+                                razorpay_signature: response.razorpay_signature,
+                                appointment_id: document.querySelector('input[name="appointment_id"]').value
+                            })
+                        });
+                        const verifyData = await verifyRes.json();
+                        if (verifyData.success) {
+                            window.location.href = `/payment/success?appointment_id=${document.querySelector('input[name="appointment_id"]').value}&txn_id=${response.razorpay_payment_id}&amount=${document.querySelector('input[name="amount"]').value}`;
+                        } else {
+                            window.location.href = `/payment/failed`;
+                        }
+                    } catch (err) {
+                        window.location.href = `/payment/failed`;
+                    }
+                },
+                "theme": {
+                    "color": "#1a73e8"
+                }
+            };
+            var rzp = new Razorpay(options);
+            rzp.on('payment.failed', function (response){
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-lock-fill me-2"></i>Pay Securely';
+            });
+            rzp.open();
+        } else {
+            alert('Failed to initialize payment: ' + data.message);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-lock-fill me-2"></i>Pay Securely';
+        }
+    } catch (err) {
+        alert('Network error. Please try again.');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-lock-fill me-2"></i>Pay Securely';
+    }
+});
+</script>
+{% endblock %}

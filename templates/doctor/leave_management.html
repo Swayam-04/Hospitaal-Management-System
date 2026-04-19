@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Leave & Status Management - Doctor{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-calendar2-week"></i> Leave & Status Management</h2>
+    <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Dashboard
+    </a>
+</div>
+
+{% if doctor %}
+<!-- Current Status Banner -->
+{% set status_val = doctor.status if doctor.status else 'available' %}
+{% if status_val == 'available' %}
+    {% set status_color = 'var(--success)' %}
+    {% set status_bg = 'var(--success-light)' %}
+    {% set status_icon = 'check-circle-fill' %}
+    {% set status_icon_color = 'var(--success)' %}
+    {% set status_label = '✅ Available' %}
+{% elif status_val == 'call_off' %}
+    {% set status_color = 'var(--danger)' %}
+    {% set status_bg = 'var(--danger-light)' %}
+    {% set status_icon = 'telephone-x-fill' %}
+    {% set status_icon_color = 'var(--danger)' %}
+    {% set status_label = '❌ Call Off' %}
+{% else %}
+    {% set status_color = 'var(--warning)' %}
+    {% set status_bg = 'var(--warning-light)' %}
+    {% set status_icon = 'calendar2-x-fill' %}
+    {% set status_icon_color = 'var(--warning)' %}
+    {% set status_label = '🏖️ On Leave' %}
+{% endif %}
+
+<style>
+  .status-banner { --status-bg: {{ status_bg }}; --status-icon-color: {{ status_icon_color }}; }
+</style>
+<div class="card mb-4 status-banner">
+    <div class="card-body p-3 d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="status-icon-circle" style="width:52px;height:52px;background:var(--status-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">
+                <i class="bi bi-{{ status_icon }}" style="color:var(--status-icon-color);"></i>
+            </div>
+            <div>
+                <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Your Current Status</div>
+                <div style="font-size:1.2rem;font-weight:700;color:var(--text-primary);">{{ status_label }}</div>
+                {% if doctor.status_note %}
+                <div style="font-size:0.85rem;color:var(--text-muted);">{{ doctor.status_note }}</div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            {% if status_val != 'available' %}
+            <form method="POST" action="{{ url_for('doctor.mark_available') }}">
+                <button type="submit" class="btn btn-success btn-sm">
+                    <i class="bi bi-check-circle me-1"></i> Mark Available
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Call Off Panel -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <strong><i class="bi bi-telephone-x me-2" style="color:var(--danger);"></i>Set Call Off</strong>
+            </div>
+            <div class="card-body">
+                <p class="text-muted" style="font-size:0.9rem;">
+                    Mark yourself as unavailable for today. Patients will be notified that you are on call off.
+                </p>
+                <form method="POST" action="{{ url_for('doctor.set_call_off') }}">
+                    <div class="form-group">
+                        <label class="form-label">Reason (optional)</label>
+                        <input type="text" name="note" class="form-control" placeholder="e.g. Medical emergency, personal reason...">
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100">
+                        <i class="bi bi-telephone-x me-2"></i>Set Call Off
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leave Request Panel -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <strong><i class="bi bi-calendar2-plus me-2" style="color:var(--warning);"></i>Request Leave</strong>
+            </div>
+            <div class="card-body">
+                <p class="text-muted" style="font-size:0.9rem;">
+                    Submit a leave request for admin approval. Your status will be updated once approved.
+                </p>
+                <form method="POST" action="{{ url_for('doctor.request_leave') }}">
+                    <div class="form-group">
+                        <label class="form-label">Leave Date <span class="text-danger">*</span></label>
+                        <input type="date" name="leave_date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Leave Type</label>
+                        <select name="leave_type" class="form-select">
+                            <option value="casual">Casual Leave</option>
+                            <option value="sick">Sick Leave</option>
+                            <option value="earned">Earned Leave</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Reason</label>
+                        <textarea name="reason" class="form-control" rows="2" placeholder="Brief reason for leave..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100" style="color:#fff;">
+                        <i class="bi bi-send me-2"></i>Submit Leave Request
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Leave History -->
+<div class="card mt-4">
+    <div class="card-header">
+        <strong><i class="bi bi-clock-history me-2" style="color:var(--accent-primary);"></i>My Leave History</strong>
+    </div>
+    <div class="card-body p-0">
+        {% if leaves %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Leave Date</th>
+                        <th>Type</th>
+                        <th>Reason</th>
+                        <th>Applied On</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for leave in leaves %}
+                    <tr>
+                        <td><strong>{{ leave.leave_date }}</strong></td>
+                        <td>
+                            <span class="badge" style="background:var(--info-light);color:var(--accent-primary);border:1px solid rgba(26,115,232,0.3);">
+                                {{ leave.leave_type | title }}
+                            </span>
+                        </td>
+                        <td><small>{{ leave.reason or '—' }}</small></td>
+                        <td>
+                            <small class="text-muted">
+                                {{ leave.created_at.strftime('%d %b %Y') if leave.created_at else '—' }}
+                            </small>
+                        </td>
+                        <td>
+                            {% if leave.approved == 'pending' %}
+                                <span class="badge" style="background:var(--warning-light);color:#b45309;border:1px solid rgba(245,158,11,0.3);">⏳ Pending</span>
+                            {% elif leave.approved == 'approved' %}
+                                <span class="badge-status-available">✓ Approved</span>
+                            {% else %}
+                                <span class="badge-status-call_off">✗ Rejected</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">
+            <i class="bi bi-calendar" style="font-size:2rem;opacity:0.3;"></i>
+            <p class="mt-2">No leave requests submitted yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

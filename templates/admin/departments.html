@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Departments - Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-diagram-3"></i> Departments & Specialised Doctors</h2>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Dashboard
+    </a>
+</div>
+
+{% if departments_data %}
+    {% for dept, doctors in departments_data.items() %}
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+                <div style="width:40px;height:40px;background:linear-gradient(135deg,#1a73e8,#00897b);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;">
+                    <i class="bi bi-hospital"></i>
+                </div>
+                <strong style="font-size:1.05rem;">{{ dept }}</strong>
+            </div>
+            <span class="badge" style="background:var(--info-light);color:var(--accent-primary);border:1px solid rgba(26,115,232,0.3);">
+                {{ doctors | length }} doctor{{ 's' if doctors | length != 1 else '' }}
+            </span>
+        </div>
+        <div class="card-body p-0">
+            {% if doctors %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Doctor Name</th>
+                            <th>Specialization</th>
+                            <th>Qualification</th>
+                            <th>Experience</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in doctors %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div style="width:32px;height:32px;background:linear-gradient(135deg,#1a73e8,#00897b);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:0.8rem;flex-shrink:0;">
+                                        {{ doc.user.name[0].upper() if doc.user else 'D' }}
+                                    </div>
+                                    <div>
+                                        <div style="font-weight:600;">Dr. {{ doc.user.name if doc.user else 'Unknown' }}</div>
+                                        <div style="font-size:0.75rem;color:var(--text-muted);">{{ doc.user.email if doc.user else '' }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ doc.specialization }}</td>
+                            <td>{{ doc.qualification or '—' }}</td>
+                            <td>{{ doc.experience_years }} yr{{ 's' if doc.experience_years != 1 else '' }}</td>
+                            <td>{{ doc.phone or '—' }}</td>
+                            <td>
+                                {% if doc.status == 'available' or not doc.status %}
+                                    <span class="badge-status-available"><i class="bi bi-circle-fill" style="font-size:0.45rem;"></i> Available</span>
+                                {% elif doc.status == 'call_off' %}
+                                    <span class="badge-status-call_off"><i class="bi bi-circle-fill" style="font-size:0.45rem;"></i> Call Off</span>
+                                {% elif doc.status == 'leave' %}
+                                    <span class="badge-status-leave"><i class="bi bi-circle-fill" style="font-size:0.45rem;"></i> On Leave</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-3 text-muted"><small>No doctors in this department.</small></div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="card">
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-diagram-3" style="font-size:3rem;opacity:0.3;"></i>
+        <p class="mt-3">No departments found. Add doctors with department info first.</p>
+        <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-primary mt-2">
+            <i class="bi bi-plus me-1"></i> Add Doctor
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-speedometer2"></i> Patient Dashboard</h2>
+
+{% if patient %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <h5>Welcome, {{ patient.user.name if patient.user else 'N/A' }}</h5>
+                <p class="text-muted">{{ patient.user.email if patient.user else 'N/A' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{{ url_for('patient.book_appointment') }}" class="btn btn-primary w-100 mb-2">
+                    <i class="bi bi-calendar-plus"></i> Book New Appointment
+                </a>
+                <a href="{{ url_for('patient.appointments') }}" class="btn btn-secondary w-100 mb-2">
+                    <i class="bi bi-calendar-check"></i> View My Appointments
+                </a>
+                <a href="{{ url_for('patient.profile') }}" class="btn btn-info w-100">
+                    <i class="bi bi-person"></i> View Profile
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Recent Appointments</h5>
+            </div>
+            <div class="card-body">
+                {% if appointments %}
+                <ul class="list-group list-group-flush">
+                    {% for appointment in appointments[:3] %}
+                    <li class="list-group-item">
+                        <strong>{{ appointment.appointment_date.strftime('%Y-%m-%d') if appointment.appointment_date else 'N/A' }}</strong> at 
+                        {{ appointment.appointment_time.strftime('%H:%M') if appointment.appointment_time else 'N/A' }}
+                        <br>
+                        <small>Dr. {{ appointment.doctor.user.name if appointment.doctor and appointment.doctor.user else 'N/A' }} - 
+                        <span class="badge bg-{% if appointment.status == 'completed' %}success{% elif appointment.status == 'pending' %}warning{% else %}danger{% endif %}">
+                            {{ appointment.status }}
+                        </span></small>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">No appointments yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
